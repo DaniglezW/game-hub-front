@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="300" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#030014"/>
+      <stop offset="1" stop-color="#061028"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <rect x="40" y="40" width="320" height="220" rx="4" stroke="rgba(34,211,238,0.35)" stroke-width="2"/>
+  <path d="M80 150 L120 150 L120 110 L160 110 L160 190 L200 190" stroke="#22d3ee" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+  <path d="M320 150 L280 150 L280 110 L240 110 L240 190 L200 190" stroke="#fb923c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+  <circle cx="80" cy="150" r="12" fill="#67e8f9"/>
+  <circle cx="320" cy="150" r="12" fill="#fdba74"/>
+  <text x="200" y="275" fill="rgba(34,211,238,0.5)" font-family="monospace" font-size="14" text-anchor="middle" font-weight="bold">TRON</text>
+</svg>

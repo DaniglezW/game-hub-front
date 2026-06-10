@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="300" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#020617"/>
+      <stop offset="1" stop-color="#0c1445"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop stop-color="#38bdf8" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <rect width="400" height="300" fill="url(#glow)"/>
+  <g stroke="rgba(56,189,248,0.12)" stroke-width="1">
+    <path d="M0 50h400M0 100h400M0 150h400M0 200h400M0 250h400"/>
+    <path d="M50 0v300M100 0v300M150 0v300M200 0v300M250 0v300M300 0v300M350 0v300"/>
+  </g>
+  <polygon points="200,155 218,195 200,188 182,195" fill="#94a3b8" stroke="#fff" stroke-width="2"/>
+  <path d="M200 155 L200 130" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="200" cy="125" r="3" fill="#fef08a"/>
+  <path d="M80 80 L95 65 L110 82 L98 95 L72 90 Z" stroke="#e2e8f0" stroke-width="2.5" fill="none"/>
+  <path d="M300 60 L318 48 L332 68 L315 78 L292 72 Z" stroke="#e2e8f0" stroke-width="2" fill="none"/>
+  <path d="M320 210 L332 198 L340 212 L328 222 L312 218 Z" stroke="#e2e8f0" stroke-width="2" fill="none"/>
+  <path d="M90 220 L100 210 L108 224 L96 232 L84 226 Z" stroke="#cbd5e1" stroke-width="1.5" fill="none"/>
+  <path d="M250 130 L260 120 L268 132 L256 140 L244 136 Z" stroke="#cbd5e1" stroke-width="1.5" fill="none"/>
+  <circle cx="60" cy="160" r="2" fill="#fef08a" opacity="0.8"/>
+  <circle cx="340" cy="140" r="2" fill="#fef08a" opacity="0.8"/>
+  <circle cx="180" cy="70" r="1.5" fill="#fff" opacity="0.5"/>
+  <circle cx="280" cy="250" r="1.5" fill="#fff" opacity="0.5"/>
+</svg>

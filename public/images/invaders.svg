@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="400" y2="300" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#020617"/>
+      <stop offset="1" stop-color="#1a0838"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <g opacity="0.35">
+    <circle cx="40" cy="30" r="1.5" fill="#fff"/>
+    <circle cx="120" cy="60" r="1" fill="#fff"/>
+    <circle cx="300" cy="40" r="1.5" fill="#fff"/>
+    <circle cx="360" cy="90" r="1" fill="#fff"/>
+    <circle cx="200" cy="25" r="1" fill="#fff"/>
+  </g>
+  <g>
+    <rect x="60" y="55" width="22" height="16" fill="#e879f9"/>
+    <rect x="100" y="55" width="22" height="16" fill="#22d3ee"/>
+    <rect x="140" y="55" width="22" height="16" fill="#22d3ee"/>
+    <rect x="180" y="55" width="22" height="16" fill="#4ade80"/>
+    <rect x="220" y="55" width="22" height="16" fill="#4ade80"/>
+    <rect x="260" y="55" width="22" height="16" fill="#fde047"/>
+    <rect x="300" y="55" width="22" height="16" fill="#fde047"/>
+    <rect x="80" y="85" width="22" height="16" fill="#22d3ee"/>
+    <rect x="120" y="85" width="22" height="16" fill="#4ade80"/>
+    <rect x="160" y="85" width="22" height="16" fill="#4ade80"/>
+    <rect x="200" y="85" width="22" height="16" fill="#fde047"/>
+    <rect x="240" y="85" width="22" height="16" fill="#fde047"/>
+    <rect x="280" y="85" width="22" height="16" fill="#fde047"/>
+  </g>
+  <rect x="90" y="170" width="56" height="24" rx="2" fill="#4ade80" opacity="0.85"/>
+  <rect x="170" y="170" width="56" height="24" rx="2" fill="#4ade80" opacity="0.85"/>
+  <rect x="250" y="170" width="56" height="24" rx="2" fill="#4ade80" opacity="0.85"/>
+  <rect x="188" y="230" width="24" height="10" fill="#38bdf8"/>
+  <rect x="196" y="222" width="8" height="8" fill="#38bdf8"/>
+  <text x="200" y="285" fill="rgba(232,121,249,0.55)" font-family="monospace" font-size="12" text-anchor="middle" font-weight="bold">INVADERS</text>
+</svg>
