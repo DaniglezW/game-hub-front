@@ -232,6 +232,50 @@ class ArcadeAudioManager {
         osc.stop(ctx.currentTime + 0.08);
     }
 
+    playCoinInsert() {
+        const ctx = this.ensureContext();
+        if (!ctx || !this.sfxGain) return;
+        const t = ctx.currentTime;
+
+        const ping = ctx.createOscillator();
+        const pingGain = ctx.createGain();
+        ping.type = "sine";
+        ping.frequency.setValueAtTime(2400, t);
+        ping.frequency.exponentialRampToValueAtTime(900, t + 0.07);
+        pingGain.gain.setValueAtTime(this.sfxLevel(0.1), t);
+        pingGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+        ping.connect(pingGain);
+        pingGain.connect(this.sfxGain);
+        ping.start(t);
+        ping.stop(t + 0.1);
+
+        const slot = ctx.createOscillator();
+        const slotGain = ctx.createGain();
+        slot.type = "triangle";
+        slot.frequency.setValueAtTime(320, t + 0.05);
+        slot.frequency.exponentialRampToValueAtTime(90, t + 0.14);
+        slotGain.gain.setValueAtTime(this.sfxLevel(0.14), t + 0.05);
+        slotGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+        slot.connect(slotGain);
+        slotGain.connect(this.sfxGain);
+        slot.start(t + 0.05);
+        slot.stop(t + 0.17);
+
+        [523, 659, 784].forEach((freq, i) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            const at = t + 0.12 + i * 0.055;
+            osc.type = "square";
+            osc.frequency.setValueAtTime(freq, at);
+            gain.gain.setValueAtTime(this.sfxLevel(0.055), at);
+            gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.09);
+            osc.connect(gain);
+            gain.connect(this.sfxGain!);
+            osc.start(at);
+            osc.stop(at + 0.1);
+        });
+    }
+
     playChipPlace() {
         const ctx = this.ensureContext();
         if (!ctx || !this.sfxGain) return;
@@ -776,6 +820,7 @@ export function processSoundEvents(events: string[]) {
         else if (event === "explode" || event === "hit") arcadeAudio.playHit();
         else if (event === "explosion") arcadeAudio.playExplosion();
         else if (event === "bounce" || event === "slide") arcadeAudio.playBounce();
+        else if (event === "coin:insert") arcadeAudio.playCoinInsert();
         else if (event === "spring") arcadeAudio.playPowerUp();
         else if (event === "powerup" || event === "merge" || event === "win") arcadeAudio.playPowerUp();
         else if (event === "waka") arcadeAudio.playWaka();

@@ -128,3 +128,243 @@ body {
   background-size: 100% 4px;
   pointer-events: none;
 }
+
+.arcade-coin {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 9999px;
+  background:
+    radial-gradient(circle at 32% 28%, #fff7c2 0%, transparent 42%),
+    linear-gradient(145deg, #fde047 0%, #eab308 55%, #ca8a04 100%);
+  border: 2px solid #854d0e;
+  box-shadow:
+    inset 0 -2px 4px rgba(133, 77, 14, 0.45),
+    0 4px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* Moneda estilo Mario — giro 2D (scaleX) siempre visible */
+.arcade-coin-mario {
+  position: relative;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 45% 38% at 32% 26%, #fffde7 0%, transparent 55%),
+    radial-gradient(circle at 50% 58%, rgba(191, 54, 12, 0.35) 0%, transparent 52%),
+    linear-gradient(180deg, #ffeb3b 0%, #fbc02d 38%, #f57f17 72%, #e65100 100%);
+  border: 3px solid #bf360c;
+  box-shadow:
+    inset 2px 3px 0 rgba(255, 249, 196, 0.75),
+    inset -2px -4px 0 rgba(191, 54, 12, 0.55),
+    0 0 20px rgba(255, 193, 7, 0.65),
+    0 6px 16px rgba(0, 0, 0, 0.5);
+}
+
+.arcade-coin-mario::before {
+  content: "";
+  position: absolute;
+  inset: 22% 28% 28% 28%;
+  border-radius: 50%;
+  border: 3px solid rgba(191, 54, 12, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.arcade-coin-trail {
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 193, 7, 0.55) 0%, transparent 72%);
+  filter: blur(8px);
+}
+
+.arcade-coin-slot-assembly {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 0.35rem;
+}
+
+.arcade-coin-slot-bezel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 6.25rem;
+  height: 1.5rem;
+  border-radius: 0.4rem;
+  background: linear-gradient(180deg, #a1a1aa 0%, #52525b 35%, #27272a 70%, #18181b 100%);
+  border: 2px solid #09090b;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.55),
+    0 4px 0 #09090b,
+    0 6px 14px rgba(0, 0, 0, 0.45);
+}
+
+/* Ranura horizontal — la moneda cae de frente */
+.arcade-coin-slot-hole {
+  display: block;
+  width: 2.85rem;
+  height: 0.42rem;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #000 0%, #111 50%, #000 100%);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+    0 0 0 1px rgba(0, 0, 0, 0.85);
+}
+
+.arcade-coin-slot-active .arcade-coin-slot-bezel {
+  border-color: #ca8a04;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.55),
+    0 4px 0 #09090b,
+    0 0 22px rgba(250, 204, 21, 0.6),
+    0 6px 14px rgba(0, 0, 0, 0.45);
+}
+
+.arcade-coin-slot-active .arcade-coin-slot-hole {
+  box-shadow:
+    inset 0 2px 6px rgba(250, 204, 21, 0.4),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1),
+    0 0 12px rgba(250, 204, 21, 0.45),
+    0 0 0 1px rgba(250, 204, 21, 0.35);
+}
+
+.arcade-slot-arrow {
+  display: block;
+  width: 0;
+  height: 0;
+  margin-bottom: 0.35rem;
+  border-left: 0.45rem solid transparent;
+  border-right: 0.45rem solid transparent;
+  border-bottom: 0.55rem solid rgba(250, 204, 21, 0.92);
+  filter: drop-shadow(0 0 6px rgba(250, 204, 21, 0.55));
+  animation: arcade-slot-arrow 1.2s ease-in-out infinite;
+}
+
+.arcade-coin-slot-active .arcade-slot-arrow,
+.arcade-salon-powered .arcade-slot-arrow {
+  opacity: 0;
+  animation: none;
+}
+
+.arcade-coin-slot {
+  position: relative;
+}
+
+@keyframes arcade-slot-arrow {
+  0%, 100% { transform: translateY(0); opacity: 0.45; }
+  50% { transform: translateY(5px); opacity: 1; }
+}
+
+/* Salón apagado */
+.arcade-salon-off .arcade-cabinet {
+  filter: saturate(0.45) brightness(0.72);
+}
+
+.arcade-salon-off .arcade-cabinet .arcade-marquee {
+  filter: brightness(0.28) saturate(0.35);
+}
+
+.arcade-salon-off .arcade-cabinet .arcade-screen {
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.95);
+}
+
+.arcade-screen-off-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.15) 0px,
+      rgba(0, 0, 0, 0.15) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(ellipse at center, rgba(20, 20, 30, 0.4) 0%, rgba(0, 0, 0, 0.92) 75%);
+  pointer-events: none;
+}
+
+.arcade-screen-off-label {
+  font-family: var(--font-press-start), monospace;
+  font-size: 0.45rem;
+  letter-spacing: 0.2em;
+  color: rgba(113, 113, 122, 0.9);
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.8);
+}
+
+.arcade-screen-off-cursor {
+  width: 0.55rem;
+  height: 0.75rem;
+  background: rgba(82, 82, 91, 0.85);
+  animation: arcade-off-blink 1.1s step-start infinite;
+}
+
+@keyframes arcade-off-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Encendido CRT */
+.arcade-cabinet-power-on .arcade-screen {
+  animation: arcade-screen-boot 0.95s ease forwards;
+  animation-delay: var(--boot-delay, 0ms);
+}
+
+.arcade-cabinet-power-on .arcade-screen-img {
+  animation: arcade-screen-img-boot 0.95s ease forwards;
+  animation-delay: var(--boot-delay, 0ms);
+}
+
+@keyframes arcade-screen-boot {
+  0% { box-shadow: inset 0 0 40px rgba(0, 0, 0, 1); }
+  12% { box-shadow: inset 0 0 30px rgba(200, 255, 200, 0.35); }
+  24% { box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.95); }
+  38% { box-shadow: inset 0 0 22px rgba(163, 230, 53, 0.25); }
+  100% { box-shadow: inset 0 0 0 rgba(0, 0, 0, 0); }
+}
+
+@keyframes arcade-screen-img-boot {
+  0% { opacity: 0; filter: brightness(3) contrast(0.4); transform: scale(1.04); }
+  15% { opacity: 0.15; filter: brightness(2.5); }
+  28% { opacity: 0.05; filter: brightness(1.2); }
+  42% { opacity: 0.55; filter: brightness(1.4); }
+  100% { opacity: 1; filter: brightness(1); transform: scale(1); }
+}
+
+.arcade-cabinet-power-on .arcade-marquee {
+  animation: arcade-marquee-boot 0.7s ease forwards;
+  animation-delay: var(--boot-delay, 0ms);
+}
+
+@keyframes arcade-marquee-boot {
+  0% { filter: brightness(0.3) saturate(0.35); }
+  40% { filter: brightness(1.4) saturate(1.1); }
+  100% { filter: brightness(1) saturate(1); }
+}
+
+.arcade-cabinet-flash .arcade-marquee {
+  animation: arcade-marquee-flash 0.55s ease-in-out 2;
+}
+
+.arcade-cabinet-flash .arcade-screen {
+  animation: arcade-screen-flash 0.55s ease-in-out 2;
+}
+
+@keyframes arcade-marquee-flash {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.85); }
+}
+
+@keyframes arcade-screen-flash {
+  0%, 100% { box-shadow: inset 0 0 0 rgba(163, 230, 53, 0); }
+  50% {
+    box-shadow:
+      inset 0 0 18px rgba(163, 230, 53, 0.35),
+      0 0 12px rgba(163, 230, 53, 0.25);
+  }
+}

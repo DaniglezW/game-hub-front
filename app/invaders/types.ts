@@ -1,17 +1,30 @@
 export type GamePhase = "ready" | "playing" | "dying" | "waveclear" | "gameover";
 
+export type PowerUpType = "rapid" | "spread" | "shield" | "life";
+
+export interface PowerUp {
+    x: number;
+    y: number;
+    vy: number;
+    type: PowerUpType;
+    active: boolean;
+}
+
 export interface Player {
     x: number;
     y: number;
     width: number;
     height: number;
     invulnTimer: number;
+    rapidTimer: number;
+    spreadTimer: number;
 }
 
 export interface Bullet {
     x: number;
     y: number;
     vy: number;
+    vx?: number;
     friendly: boolean;
     active: boolean;
 }
@@ -47,6 +60,7 @@ export interface InvadersState {
     phaseTimer: number;
     invadersDestroyed: number;
     playerShootCooldown: number;
+    powerUps: PowerUp[];
     soundEvents: string[];
 }
 

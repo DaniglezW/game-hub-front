@@ -1,4 +1,4 @@
-import type { Bullet, GameInput, InvadersState, Player, Shield } from "./types";
+import type { Bullet, GameInput, InvadersState, Player, PowerUp, PowerUpType, Shield } from "./types";
 
 export const READY_TIME = 1200;
 export const DEATH_TIME = 1600;
@@ -22,6 +22,25 @@ const SHOOT_COOLDOWN = 380;
 const SHIELD_CELL = 4;
 const SHIELD_COLS = 14;
 const SHIELD_ROWS = 8;
+
+const POWERUP_FALL = 95;
+const POWERUP_DROP_CHANCE = 0.14;
+const RAPID_DURATION = 9000;
+const SPREAD_DURATION = 10000;
+
+const POWERUP_COLORS: Record<PowerUpType, string> = {
+    rapid: "#38bdf8",
+    spread: "#facc15",
+    shield: "#4ade80",
+    life: "#fb7185",
+};
+
+const POWERUP_LABELS: Record<PowerUpType, string> = {
+    rapid: "R",
+    spread: "S",
+    shield: "D",
+    life: "+",
+};
 
 function pushSound(state: InvadersState, event: string) {
     state.soundEvents.push(event);
@@ -93,6 +112,7 @@ function resetFormation(state: InvadersState) {
     state.moveTimer = 0;
     state.enemyShootTimer = 800;
     state.bullets = [];
+    state.powerUps = [];
     state.shields = createShields(state.width, state.height);
 }
 
@@ -103,7 +123,81 @@ function createPlayer(width: number, height: number): Player {
         width: PLAYER_W,
         height: PLAYER_H,
         invulnTimer: 0,
+        rapidTimer: 0,
+        spreadTimer: 0,
     };
+}
+
+function randomPowerUpType(): PowerUpType {
+    const roll = Math.random();
+    if (roll < 0.05) return "life";
+    if (roll < 0.35) return "rapid";
+    if (roll < 0.65) return "spread";
+    return "shield";
+}
+
+function spawnPowerUp(state: InvadersState, x: number, y: number) {
+    state.powerUps.push({
+        x,
+        y,
+        vy: POWERUP_FALL,
+        type: randomPowerUpType(),
+        active: true,
+    });
+}
+
+function repairShields(shields: Shield[]) {
+    for (const shield of shields) {
+        for (let r = 0; r < SHIELD_ROWS; r++) {
+            for (let c = 0; c < SHIELD_COLS; c++) {
+                if (Math.random() < 0.55) shield.cells[r][c] = true;
+            }
+        }
+    }
+}
+
+function applyPowerUp(state: InvadersState, type: PowerUpType) {
+    switch (type) {
+        case "rapid":
+            state.player.rapidTimer = RAPID_DURATION;
+            break;
+        case "spread":
+            state.player.spreadTimer = SPREAD_DURATION;
+            break;
+        case "shield":
+            repairShields(state.shields);
+            break;
+        case "life":
+            state.lives++;
+            break;
+    }
+    pushSound(state, "powerup");
+}
+
+function pickupPowerUps(state: InvadersState) {
+    const p = state.player;
+    for (const powerUp of state.powerUps) {
+        if (!powerUp.active) continue;
+        if (
+            powerUp.x >= p.x - p.width / 2 - 10 &&
+            powerUp.x <= p.x + p.width / 2 + 10 &&
+            powerUp.y >= p.y - p.height / 2 - 8 &&
+            powerUp.y <= p.y + p.height / 2 + 8
+        ) {
+            powerUp.active = false;
+            applyPowerUp(state, powerUp.type);
+        }
+    }
+    state.powerUps = state.powerUps.filter((pu) => pu.active);
+}
+
+function updatePowerUps(state: InvadersState, dt: number) {
+    for (const powerUp of state.powerUps) {
+        if (!powerUp.active) continue;
+        powerUp.y += powerUp.vy * (dt / 1000);
+        if (powerUp.y > state.height + 20) powerUp.active = false;
+    }
+    state.powerUps = state.powerUps.filter((pu) => pu.active);
 }
 
 export function createGameState(width: number, height: number, wave = 1, lives = 3): InvadersState {
@@ -126,6 +220,7 @@ export function createGameState(width: number, height: number, wave = 1, lives =
         phaseTimer: READY_TIME,
         invadersDestroyed: 0,
         playerShootCooldown: 0,
+        powerUps: [],
         soundEvents: [],
     };
     resetFormation(state);
@@ -166,18 +261,39 @@ function updateFormation(state: InvadersState, dt: number) {
 }
 
 function spawnPlayerBullet(state: InvadersState) {
+    const cooldown = state.player.rapidTimer > 0 ? SHOOT_COOLDOWN * 0.38 : SHOOT_COOLDOWN;
     if (state.playerShootCooldown > 0) return;
-    const hasFriendly = state.bullets.some((b) => b.active && b.friendly);
-    if (hasFriendly) return;
+    const friendlyCount = state.bullets.filter((b) => b.active && b.friendly).length;
+    const maxFriendly = state.player.spreadTimer > 0 ? 3 : 1;
+    if (friendlyCount >= maxFriendly) return;
 
-    state.bullets.push({
-        x: state.player.x,
-        y: state.player.y - state.player.height / 2 - 4,
-        vy: -BULLET_SPEED,
-        friendly: true,
-        active: true,
-    });
-    state.playerShootCooldown = SHOOT_COOLDOWN;
+    const baseY = state.player.y - state.player.height / 2 - 4;
+    const baseX = state.player.x;
+
+    if (state.player.spreadTimer > 0) {
+        const spreads = [-18, 0, 18];
+        for (const offset of spreads) {
+            state.bullets.push({
+                x: baseX + offset,
+                y: baseY,
+                vy: -BULLET_SPEED,
+                vx: offset * 2.2,
+                friendly: true,
+                active: true,
+            });
+        }
+    } else {
+        state.bullets.push({
+            x: baseX,
+            y: baseY,
+            vy: -BULLET_SPEED,
+            vx: 0,
+            friendly: true,
+            active: true,
+        });
+    }
+
+    state.playerShootCooldown = cooldown;
     pushSound(state, "pew:1");
 }
 
@@ -232,6 +348,9 @@ function bulletHitsInvader(state: InvadersState, b: Bullet): boolean {
                 state.score += ROW_POINTS[r];
                 state.invadersDestroyed++;
                 pushSound(state, "explosion");
+                if (Math.random() < POWERUP_DROP_CHANCE) {
+                    spawnPowerUp(state, pos.x + INVADER_W / 2, pos.y + INVADER_H / 2);
+                }
                 return true;
             }
         }
@@ -249,6 +368,7 @@ function updateBullets(state: InvadersState, dt: number) {
     for (const b of state.bullets) {
         if (!b.active) continue;
         b.y += b.vy * (dt / 1000);
+        if (b.vx) b.x += b.vx * (dt / 1000);
 
         if (b.y < -10 || b.y > state.height + 10) {
             b.active = false;
@@ -309,6 +429,8 @@ function updateEnemyShooting(state: InvadersState, dt: number) {
 function tickPlaying(state: InvadersState, dt: number, input: GameInput) {
     state.playerShootCooldown = Math.max(0, state.playerShootCooldown - dt);
     state.player.invulnTimer = Math.max(0, state.player.invulnTimer - dt);
+    state.player.rapidTimer = Math.max(0, state.player.rapidTimer - dt);
+    state.player.spreadTimer = Math.max(0, state.player.spreadTimer - dt);
 
     let vx = 0;
     if (input.left) vx -= PLAYER_SPEED;
@@ -320,6 +442,8 @@ function tickPlaying(state: InvadersState, dt: number, input: GameInput) {
 
     updateFormation(state, dt);
     updateEnemyShooting(state, dt);
+    updatePowerUps(state, dt);
+    pickupPowerUps(state);
     updateBullets(state, dt);
 }
 
@@ -379,6 +503,41 @@ function drawShield(ctx: CanvasRenderingContext2D, shield: Shield) {
     }
 }
 
+function drawPowerUp(ctx: CanvasRenderingContext2D, powerUp: PowerUp, tick: number) {
+    const pulse = 1 + Math.sin(tick * 0.012) * 0.12;
+    const size = 14 * pulse;
+    ctx.fillStyle = POWERUP_COLORS[powerUp.type];
+    ctx.beginPath();
+    ctx.arc(powerUp.x, powerUp.y, size / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 9px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(POWERUP_LABELS[powerUp.type], powerUp.x, powerUp.y + 0.5);
+}
+
+function drawActivePowerUps(ctx: CanvasRenderingContext2D, state: InvadersState) {
+    const p = state.player;
+    let x = 12;
+    const y = state.height - 14;
+    ctx.font = "10px monospace";
+    ctx.textAlign = "left";
+
+    if (p.rapidTimer > 0) {
+        ctx.fillStyle = POWERUP_COLORS.rapid;
+        ctx.fillText(`RAPIDO ${Math.ceil(p.rapidTimer / 1000)}s`, x, y);
+        x += 78;
+    }
+    if (p.spreadTimer > 0) {
+        ctx.fillStyle = POWERUP_COLORS.spread;
+        ctx.fillText(`TRIPLE ${Math.ceil(p.spreadTimer / 1000)}s`, x, y);
+    }
+}
+
 export function drawGame(ctx: CanvasRenderingContext2D, state: InvadersState, tick = 0) {
     ctx.fillStyle = "#020617";
     ctx.fillRect(0, 0, state.width, state.height);
@@ -389,6 +548,10 @@ export function drawGame(ctx: CanvasRenderingContext2D, state: InvadersState, ti
     }
 
     for (const shield of state.shields) drawShield(ctx, shield);
+
+    for (const powerUp of state.powerUps) {
+        if (powerUp.active) drawPowerUp(ctx, powerUp, tick);
+    }
 
     for (let r = 0; r < INVADER_ROWS; r++) {
         for (let c = 0; c < INVADER_COLS; c++) {
@@ -408,11 +571,13 @@ export function drawGame(ctx: CanvasRenderingContext2D, state: InvadersState, ti
         const p = state.player;
         const blink = state.player.invulnTimer > 0 && Math.floor(tick / 80) % 2 === 0;
         if (!blink) {
-            ctx.fillStyle = "#38bdf8";
+            ctx.fillStyle = p.spreadTimer > 0 ? "#fde047" : p.rapidTimer > 0 ? "#67e8f9" : "#38bdf8";
             ctx.fillRect(p.x - p.width / 2, p.y - p.height / 2, p.width, p.height);
             ctx.fillRect(p.x - 4, p.y - p.height / 2 - 8, 8, 8);
         }
     }
+
+    if (state.phase === "playing") drawActivePowerUps(ctx, state);
 
     if (state.phase === "ready" || state.phase === "waveclear") {
         ctx.fillStyle = "rgba(0,0,0,0.45)";
@@ -427,6 +592,7 @@ export function drawGame(ctx: CanvasRenderingContext2D, state: InvadersState, ti
             ctx.fillStyle = "rgba(255,255,255,0.55)";
             ctx.font = "12px monospace";
             ctx.fillText("← → mover · Espacio disparar", state.width / 2, state.height / 2 + 16);
+            ctx.fillText("Power-ups: R rapido · S triple · D escudo · + vida", state.width / 2, state.height / 2 + 34);
         }
     }
 }
