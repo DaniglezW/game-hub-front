@@ -87,7 +87,9 @@ class ArcadeAudioManager {
     subscribe(listener: SettingsListener) {
         this.listeners.add(listener);
         listener(this.getSettings());
-        return () => this.listeners.delete(listener);
+        return () => {
+            this.listeners.delete(listener);
+        };
     }
 
     private notify() {
