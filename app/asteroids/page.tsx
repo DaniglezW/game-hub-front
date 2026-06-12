@@ -8,6 +8,8 @@ import type { AsteroidsState, GameInput, SessionState } from "./types";
 import { arcadeAudio, drainSoundEvents, processSoundEvents } from "@/lib/arcade-audio";
 import { ArcadeAudioPanel } from "@/components/ArcadeAudioPanel";
 import { gameApiBase } from "@/lib/api-config";
+import { useGameSwipe } from "@/hooks/useGameSwipe";
+import { applyStickySwipe, clearVerticalKeys } from "@/lib/swipe-input";
 
 const API_BASE = gameApiBase("/api/asteroids/v1");
 const USER_ID = 2;
@@ -360,6 +362,21 @@ export default function AsteroidsPage() {
         };
     }, [gameStarted, showGameOver, togglePause]);
 
+    useGameSwipe(containerRef, gameStarted && !showGameOver && !isPaused, {
+        onSwipe: (dir) => {
+            if (dir === "left" || dir === "right") {
+                applyStickySwipe(keysRef.current, dir, "arrows");
+            } else if (dir === "up") {
+                applyStickySwipe(keysRef.current, dir, "arrows");
+            } else if (dir === "down") {
+                clearVerticalKeys(keysRef.current);
+            }
+        },
+        onTap: () => {
+            shootOnceRef.current = true;
+        },
+    });
+
     return (
         <div className="h-dvh w-full flex flex-col bg-[#020617] text-white relative overflow-hidden">
             <div className="absolute inset-0 opacity-20 pointer-events-none arcade-stars" />
@@ -400,7 +417,7 @@ export default function AsteroidsPage() {
             </header>
 
             <main className="flex-1 min-h-0 flex flex-col items-center justify-center p-2 gap-1">
-                <div ref={containerRef} className="flex-1 w-full max-w-4xl min-h-[200px]">
+                <div ref={containerRef} className="flex-1 w-full max-w-4xl min-h-[200px] touch-none select-none">
                     <canvas
                         ref={canvasRef}
                         tabIndex={0}
@@ -413,11 +430,14 @@ export default function AsteroidsPage() {
                 {gameStarted && (
                     <p className="shrink-0 text-[10px] sm:text-xs text-white/50 text-center pb-1">
                         {isPaused ? "PAUSA · " : hud.phase === "ready" ? "READY… " : ""}
-                        Girar <span className="text-cyan-300">← →</span> / <span className="text-cyan-300">A D</span>
-                        {" · "}
-                        Impulso <span className="text-cyan-300">↑</span> / <span className="text-cyan-300">W</span>
-                        {" · "}
-                        Disparo <span className="text-cyan-300">Espacio</span>
+                        <span className="sm:hidden">Desliza ← → girar · ↑ impulso · Toca disparar</span>
+                        <span className="hidden sm:inline">
+                            Girar <span className="text-cyan-300">← →</span> / <span className="text-cyan-300">A D</span>
+                            {" · "}
+                            Impulso <span className="text-cyan-300">↑</span> / <span className="text-cyan-300">W</span>
+                            {" · "}
+                            Disparo <span className="text-cyan-300">Espacio</span>
+                        </span>
                     </p>
                 )}
             </main>

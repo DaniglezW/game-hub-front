@@ -8,6 +8,8 @@ import type { GameMode, TronInput, TronState, SessionState } from "./types";
 import { arcadeAudio, drainSoundEvents, processSoundEvents } from "@/lib/arcade-audio";
 import { ArcadeAudioPanel } from "@/components/ArcadeAudioPanel";
 import { gameApiBase } from "@/lib/api-config";
+import { useGameSwipe } from "@/hooks/useGameSwipe";
+import { pulseDirection } from "@/lib/swipe-input";
 
 const API_BASE = gameApiBase("/api/tron/v1");
 const USER_ID = 2;
@@ -362,6 +364,10 @@ export default function TronPage() {
         };
     }, [gameStarted, showGameOver, togglePause]);
 
+    useGameSwipe(containerRef, gameStarted && !showGameOver && !isPaused, {
+        onSwipe: (dir) => pulseDirection(keysRef.current, dir, "arrows"),
+    });
+
     return (
         <div className="h-dvh w-full flex flex-col bg-[#030014] text-white relative overflow-hidden">
             <div className="absolute inset-0 opacity-20 pointer-events-none arcade-stars" />
@@ -401,7 +407,7 @@ export default function TronPage() {
             </header>
 
             <main className="flex-1 min-h-0 flex flex-col items-center justify-center p-2 gap-1">
-                <div ref={containerRef} className="flex-1 w-full max-w-5xl min-h-[240px]">
+                <div ref={containerRef} className="flex-1 w-full max-w-5xl min-h-[240px] touch-none select-none">
                     <canvas
                         ref={canvasRef}
                         tabIndex={0}
@@ -414,15 +420,18 @@ export default function TronPage() {
                 {gameStarted && (
                     <p className="shrink-0 text-[10px] sm:text-xs text-white/50 text-center pb-1">
                         {isPaused ? "PAUSA · " : ""}
-                        J1: <span className="text-cyan-300">flechas</span>
-                        {selectedMode === "two" ? (
-                            <>
-                                {" · "}
-                                J2: <span className="text-orange-300">W A S D</span>
-                            </>
-                        ) : (
-                            <> · vs IA</>
-                        )}
+                        <span className="sm:hidden">Desliza para girar</span>
+                        <span className="hidden sm:inline">
+                            J1: <span className="text-cyan-300">flechas</span>
+                            {selectedMode === "two" ? (
+                                <>
+                                    {" · "}
+                                    J2: <span className="text-orange-300">W A S D</span>
+                                </>
+                            ) : (
+                                <> · vs IA</>
+                            )}
+                        </span>
                     </p>
                 )}
             </main>

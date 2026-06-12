@@ -9,6 +9,7 @@ import type { Direction, PacmanState, SessionState } from "./types";
 import { arcadeAudio, drainSoundEvents, processSoundEvents } from "@/lib/arcade-audio";
 import { ArcadeAudioPanel } from "@/components/ArcadeAudioPanel";
 import { gameApiBase } from "@/lib/api-config";
+import { useGameSwipe } from "@/hooks/useGameSwipe";
 
 const API_BASE = gameApiBase("/api/pacman/v1");
 const USER_ID = 2;
@@ -348,6 +349,10 @@ export default function PacmanPage() {
         canvasRef.current?.focus();
     };
 
+    useGameSwipe(containerRef, gameStarted && !showGameOver && !isPaused, {
+        onSwipe: (dir) => setDirection(dir),
+    });
+
     return (
         <div className="h-dvh w-full flex flex-col bg-[#050010] text-white relative overflow-hidden">
             <div className="absolute inset-0 opacity-20 pointer-events-none arcade-stars" />
@@ -388,7 +393,7 @@ export default function PacmanPage() {
             </header>
 
             <main className="flex-1 min-h-0 flex flex-col items-center justify-center p-2 gap-1">
-                <div ref={containerRef} className="flex-1 w-full max-w-2xl flex items-center justify-center min-h-[200px]">
+                <div ref={containerRef} className="flex-1 w-full max-w-2xl flex items-center justify-center min-h-[200px] touch-none select-none">
                     <canvas
                         ref={canvasRef}
                         tabIndex={0}
@@ -402,21 +407,13 @@ export default function PacmanPage() {
                 {gameStarted && (
                     <p className="shrink-0 text-[10px] sm:text-xs text-white/50 text-center pb-1">
                         {isPaused ? "PAUSA · " : hud.phase === "ready" ? "READY… " : ""}
-                        Mover: <span className="text-yellow-300">↑↓←→</span> / <span className="text-yellow-300">WASD</span>
+                        <span className="sm:hidden">Desliza para mover</span>
+                        <span className="hidden sm:inline">
+                            Mover: <span className="text-yellow-300">↑↓←→</span> / <span className="text-yellow-300">WASD</span>
+                        </span>
                         {" · "}
                         Pausa: <span className="text-yellow-300">Esc</span> / <span className="text-yellow-300">Q</span>
                     </p>
-                )}
-
-                {gameStarted && (
-                    <div className="shrink-0 grid grid-cols-3 gap-1 max-w-[180px] sm:hidden pb-2">
-                        <div />
-                        <DirButton dir="up" onPress={setDirection} label="▲" />
-                        <div />
-                        <DirButton dir="left" onPress={setDirection} label="◀" />
-                        <DirButton dir="down" onPress={setDirection} label="▼" />
-                        <DirButton dir="right" onPress={setDirection} label="▶" />
-                    </div>
                 )}
             </main>
 
@@ -539,20 +536,5 @@ export default function PacmanPage() {
                 )}
             </AnimatePresence>
         </div>
-    );
-}
-
-function DirButton({ dir, label, onPress }: { dir: Direction; label: string; onPress: (d: Direction) => void }) {
-    return (
-        <button
-            type="button"
-            onPointerDown={(e) => {
-                e.preventDefault();
-                onPress(dir);
-            }}
-            className="h-12 rounded-xl bg-[#2121ff]/40 border border-[#5c7cff]/50 text-white font-bold active:bg-[#2121ff]/70"
-        >
-            {label}
-        </button>
     );
 }

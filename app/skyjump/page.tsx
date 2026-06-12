@@ -8,6 +8,7 @@ import type { SessionState, SkyJumpState } from "./types";
 import { arcadeAudio, drainSoundEvents, processSoundEvents } from "@/lib/arcade-audio";
 import { ArcadeAudioPanel } from "@/components/ArcadeAudioPanel";
 import { gameApiBase } from "@/lib/api-config";
+import { useGameSwipe } from "@/hooks/useGameSwipe";
 
 const API_BASE = gameApiBase("/api/skyjump/v1");
 const USER_ID = 2;
@@ -350,12 +351,12 @@ export default function SkyJumpPage() {
         canvasRef.current?.focus();
     };
 
-    const clearMove = () => {
-        keysRef.current.delete("ArrowLeft");
-        keysRef.current.delete("ArrowRight");
-        keysRef.current.delete("KeyA");
-        keysRef.current.delete("KeyD");
-    };
+    useGameSwipe(containerRef, gameStarted && !showGameOver && !isPaused, {
+        onSwipe: (dir) => {
+            if (dir === "left") setMove(-1);
+            else if (dir === "right") setMove(1);
+        },
+    });
 
     return (
         <div className="h-dvh w-full flex flex-col bg-[#0c1929] text-white relative overflow-hidden">
@@ -392,7 +393,7 @@ export default function SkyJumpPage() {
             </header>
 
             <main className="flex-1 min-h-0 flex flex-col items-center justify-center p-2 gap-1">
-                <div ref={containerRef} className="flex-1 w-full max-w-md flex items-center justify-center min-h-[200px]">
+                <div ref={containerRef} className="flex-1 w-full max-w-md flex items-center justify-center min-h-[200px] touch-none select-none">
                     <canvas
                         ref={canvasRef}
                         tabIndex={0}
@@ -405,39 +406,13 @@ export default function SkyJumpPage() {
                 {gameStarted && (
                     <p className="shrink-0 text-[10px] sm:text-xs text-white/50 text-center pb-1">
                         {isPaused ? "PAUSA · " : hud.phase === "ready" ? "LISTO… " : ""}
-                        Mover: <span className="text-sky-300">← →</span> / <span className="text-sky-300">A D</span>
+                        <span className="sm:hidden">Desliza ← → para moverte</span>
+                        <span className="hidden sm:inline">
+                            Mover: <span className="text-sky-300">← →</span> / <span className="text-sky-300">A D</span>
+                        </span>
                         {" · "}
                         Pausa: <span className="text-sky-300">Esc</span> / <span className="text-sky-300">Q</span>
                     </p>
-                )}
-
-                {gameStarted && (
-                    <div className="shrink-0 flex gap-3 pb-2 sm:hidden">
-                        <button
-                            type="button"
-                            onPointerDown={(e) => {
-                                e.preventDefault();
-                                setMove(-1);
-                            }}
-                            onPointerUp={clearMove}
-                            onPointerLeave={clearMove}
-                            className="h-14 w-20 rounded-xl bg-sky-600/40 border border-sky-400/50 text-white font-bold text-xl active:bg-sky-600/70"
-                        >
-                            ◀
-                        </button>
-                        <button
-                            type="button"
-                            onPointerDown={(e) => {
-                                e.preventDefault();
-                                setMove(1);
-                            }}
-                            onPointerUp={clearMove}
-                            onPointerLeave={clearMove}
-                            className="h-14 w-20 rounded-xl bg-sky-600/40 border border-sky-400/50 text-white font-bold text-xl active:bg-sky-600/70"
-                        >
-                            ▶
-                        </button>
-                    </div>
                 )}
             </main>
 

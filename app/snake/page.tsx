@@ -8,6 +8,7 @@ import type { Direction, SessionState, SnakeState } from "./types";
 import { arcadeAudio, drainSoundEvents, processSoundEvents } from "@/lib/arcade-audio";
 import { ArcadeAudioPanel } from "@/components/ArcadeAudioPanel";
 import { gameApiBase } from "@/lib/api-config";
+import { useGameSwipe } from "@/hooks/useGameSwipe";
 
 const API_BASE = gameApiBase("/api/snake/v1");
 const USER_ID = 2;
@@ -344,6 +345,10 @@ export default function SnakePage() {
         canvasRef.current?.focus();
     };
 
+    useGameSwipe(containerRef, gameStarted && !showGameOver && !isPaused, {
+        onSwipe: (dir) => setDirection(dir),
+    });
+
     return (
         <div className="h-dvh w-full flex flex-col bg-[#050a04] text-white relative overflow-hidden">
             <div className="absolute inset-0 opacity-20 pointer-events-none arcade-stars" />
@@ -384,7 +389,7 @@ export default function SnakePage() {
             </header>
 
             <main className="flex-1 min-h-0 flex flex-col items-center justify-center p-2 gap-1">
-                <div ref={containerRef} className="flex-1 w-full max-w-3xl flex items-center justify-center min-h-[200px]">
+                <div ref={containerRef} className="flex-1 w-full max-w-3xl flex items-center justify-center min-h-[200px] touch-none select-none">
                     <canvas
                         ref={canvasRef}
                         tabIndex={0}
@@ -398,21 +403,13 @@ export default function SnakePage() {
                 {gameStarted && (
                     <p className="shrink-0 text-[10px] sm:text-xs text-white/50 text-center pb-1">
                         {isPaused ? "PAUSA · " : hud.phase === "ready" ? "READY… " : ""}
-                        Mover: <span className="text-lime-300">↑↓←→</span> / <span className="text-lime-300">WASD</span>
+                        <span className="sm:hidden">Desliza para mover</span>
+                        <span className="hidden sm:inline">
+                            Mover: <span className="text-lime-300">↑↓←→</span> / <span className="text-lime-300">WASD</span>
+                        </span>
                         {" · "}
                         Pausa: <span className="text-lime-300">Esc</span> / <span className="text-lime-300">Q</span>
                     </p>
-                )}
-
-                {gameStarted && (
-                    <div className="shrink-0 grid grid-cols-3 gap-1 max-w-[180px] sm:hidden pb-2">
-                        <div />
-                        <DirButton dir="up" onPress={setDirection} label="▲" />
-                        <div />
-                        <DirButton dir="left" onPress={setDirection} label="◀" />
-                        <DirButton dir="down" onPress={setDirection} label="▼" />
-                        <DirButton dir="right" onPress={setDirection} label="▶" />
-                    </div>
                 )}
             </main>
 
@@ -543,20 +540,5 @@ export default function SnakePage() {
                 )}
             </AnimatePresence>
         </div>
-    );
-}
-
-function DirButton({ dir, label, onPress }: { dir: Direction; label: string; onPress: (d: Direction) => void }) {
-    return (
-        <button
-            type="button"
-            onPointerDown={(e) => {
-                e.preventDefault();
-                onPress(dir);
-            }}
-            className="h-12 rounded-xl bg-lime-600/30 border border-lime-500/50 text-white font-bold active:bg-lime-600/60"
-        >
-            {label}
-        </button>
     );
 }

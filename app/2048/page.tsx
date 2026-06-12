@@ -8,6 +8,7 @@ import type { Direction, Game2048State, SessionState } from "./types";
 import { arcadeAudio, drainSoundEvents, processSoundEvents } from "@/lib/arcade-audio";
 import { ArcadeAudioPanel } from "@/components/ArcadeAudioPanel";
 import { gameApiBase } from "@/lib/api-config";
+import { useGameSwipe } from "@/hooks/useGameSwipe";
 
 const API_BASE = gameApiBase("/api/game2048/v1");
 const USER_ID = 2;
@@ -301,6 +302,10 @@ export default function Game2048Page() {
         return () => window.removeEventListener("keydown", onKeyDown, { capture: true });
     }, [gameStarted, handleMove, showGameOver, togglePause]);
 
+    useGameSwipe(containerRef, gameStarted && !showGameOver && !showStartOverlay && !isPaused, {
+        onSwipe: (dir) => handleMove(dir),
+    });
+
     return (
         <div className="h-dvh w-full flex flex-col bg-[#1a1025] text-white relative overflow-hidden">
             <div className="absolute inset-0 opacity-20 pointer-events-none arcade-stars" />
@@ -341,7 +346,7 @@ export default function Game2048Page() {
             </header>
 
             <main className="flex-1 min-h-0 flex flex-col items-center justify-center p-2 gap-1">
-                <div ref={containerRef} className="flex-1 w-full max-w-lg min-h-[320px]">
+                <div ref={containerRef} className="flex-1 w-full max-w-lg min-h-[320px] touch-none select-none">
                     <canvas
                         ref={canvasRef}
                         tabIndex={0}
@@ -354,7 +359,10 @@ export default function Game2048Page() {
                 {gameStarted && (
                     <p className="shrink-0 text-[10px] sm:text-xs text-white/50 text-center pb-1">
                         {isPaused ? "PAUSA · " : ""}
-                        Mover: <span className="text-amber-300">flechas</span> o <span className="text-amber-300">W A S D</span>
+                        <span className="sm:hidden">Desliza para mover casillas</span>
+                        <span className="hidden sm:inline">
+                            Mover: <span className="text-amber-300">flechas</span> o <span className="text-amber-300">W A S D</span>
+                        </span>
                     </p>
                 )}
             </main>

@@ -6,6 +6,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { createGameState, drawGame, updateGame } from "./engine";
 import type { GameMode, PongInput, PongState, SessionState } from "./types";
 import { gameApiBase } from "@/lib/api-config";
+import { useGameSwipe } from "@/hooks/useGameSwipe";
+import { applyStickySwipe } from "@/lib/swipe-input";
 
 const API_BASE = gameApiBase("/api/pong/v1");
 const USER_ID = 2;
@@ -343,6 +345,14 @@ export default function PongPage() {
         };
     }, [gameStarted, showGameOver, togglePause]);
 
+    useGameSwipe(containerRef, gameStarted && !showGameOver && !isPaused, {
+        onSwipe: (dir) => {
+            if (dir === "up" || dir === "down") {
+                applyStickySwipe(keysRef.current, dir, "wasd");
+            }
+        },
+    });
+
     return (
         <div className="h-dvh w-full flex flex-col bg-[#050010] text-white relative overflow-hidden">
             <div className="absolute inset-0 opacity-20 pointer-events-none arcade-stars" />
@@ -382,7 +392,7 @@ export default function PongPage() {
             </header>
 
             <main className="flex-1 min-h-0 flex flex-col items-center justify-center p-2 gap-1">
-                <div ref={containerRef} className="flex-1 w-full max-w-4xl min-h-[240px]">
+                <div ref={containerRef} className="flex-1 w-full max-w-4xl min-h-[240px] touch-none select-none">
                     <canvas
                         ref={canvasRef}
                         tabIndex={0}
@@ -395,15 +405,18 @@ export default function PongPage() {
                 {gameStarted && (
                     <p className="shrink-0 text-[10px] sm:text-xs text-white/50 text-center pb-1">
                         {isPaused ? "PAUSA · " : ""}
-                        J1: <span className="text-emerald-300">W S</span>
-                        {selectedMode === "two" ? (
-                            <>
-                                {" · "}
-                                J2: <span className="text-fuchsia-300">↑ ↓</span>
-                            </>
-                        ) : (
-                            <> · vs IA</>
-                        )}
+                        <span className="sm:hidden">Desliza ↑ ↓ para mover la pala</span>
+                        <span className="hidden sm:inline">
+                            J1: <span className="text-emerald-300">W S</span>
+                            {selectedMode === "two" ? (
+                                <>
+                                    {" · "}
+                                    J2: <span className="text-fuchsia-300">↑ ↓</span>
+                                </>
+                            ) : (
+                                <> · vs IA</>
+                            )}
+                        </span>
                     </p>
                 )}
             </main>
