@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Orbitron, Press_Start_2P } from "next/font/google";
 import { ArcadeAudioGlobal } from "@/components/ArcadeAudioGlobal";
+import { BackendWakeLoader } from "@/components/BackendWakeLoader";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -38,6 +39,7 @@ export default function RootLayout({
         className={`${geistSans.variable} ${geistMono.variable} ${pressStart.variable} ${orbitron.variable} antialiased`}
       >
         {children}
+        <BackendWakeLoader />
         <ArcadeAudioGlobal />
       </body>
     </html>

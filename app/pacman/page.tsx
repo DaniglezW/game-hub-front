@@ -9,6 +9,7 @@ import type { Direction, PacmanState, SessionState } from "./types";
 import { arcadeAudio, drainSoundEvents, processSoundEvents } from "@/lib/arcade-audio";
 import { ArcadeAudioPanel } from "@/components/ArcadeAudioPanel";
 import { gameApiBase } from "@/lib/api-config";
+import { ColdStartHint } from "@/components/ColdStartHint";
 import { useGameSwipe } from "@/hooks/useGameSwipe";
 
 const API_BASE = gameApiBase("/api/pacman/v1");
@@ -447,6 +448,7 @@ export default function PacmanPage() {
                             >
                                 {isLoading ? "Cargando..." : "INSERT COIN / JUGAR"}
                             </button>
+                            <ColdStartHint active={isLoading} />
                             <p className="mt-4 text-[10px] text-white/30 uppercase tracking-widest">
                                 Record local: {readLocalHighScore().toLocaleString()}
                             </p>

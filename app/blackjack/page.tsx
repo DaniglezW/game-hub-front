@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence, animate, useMotionValue } from "framer-motion";
 import { arcadeAudio } from "@/lib/arcade-audio";
 import { gameApiBase } from "@/lib/api-config";
+import { ColdStartHint } from "@/components/ColdStartHint";
 
 type Chip = {
     id: number;
@@ -389,6 +390,7 @@ export default function BlackjackPage() {
     const [bet, setBet] = useState(0);
     const [chipId, setChipId] = useState(0);
     const [isPlaying, setIsPlaying] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
     const [bonusChips, setBonusChips] = useState(false);
     const [balance, setBalance] = useState(STARTING_BALANCE);
     const skipBalanceSaveRef = useRef(true);
@@ -663,8 +665,10 @@ export default function BlackjackPage() {
             showToast("Saldo insuficiente para esa apuesta", "error");
             return;
         }
+        if (isLoading) return;
 
         arcadeAudio.unlock();
+        setIsLoading(true);
 
         try {
             const userId = 2;
@@ -689,6 +693,8 @@ export default function BlackjackPage() {
             }
         } catch {
             showToast("No se pudo conectar con el servidor", "error");
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -1150,11 +1156,12 @@ export default function BlackjackPage() {
                         </p>
                         <button
                             onClick={startGameApi}
-                            disabled={bet === 0}
+                            disabled={bet === 0 || isLoading}
                             className="bg-yellow-500 text-black px-14 py-4 rounded-2xl font-bold shadow-lg hover:bg-yellow-400 hover:scale-[1.02] transition disabled:opacity-50 disabled:hover:scale-100 text-xl w-full sm:w-auto"
                         >
-                            UNIRSE
+                            {isLoading ? "Cargando..." : "UNIRSE"}
                         </button>
+                        <ColdStartHint active={isLoading} className="mt-4 text-center text-xs sm:text-sm text-amber-200/90 leading-relaxed" />
                     </motion.div>
                 </div>
             )}
